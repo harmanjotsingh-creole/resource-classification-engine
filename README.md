@@ -87,7 +87,7 @@ graph TD
 ## 📊 Resulting Output
 
 The system generates a `resource-tagged.csv` containing:
-- **Client**: Stogo, BRG, or Shared.
+- **Client**: Example 1, Example 2, or Shared.
 - **Environment**: Production, Staging, Demo, etc.
 - **Infrastructure**: V1-V4 classification.
-- **ClassificationSource**: A detailed explanation of why the AI made that specific choice (e.g., "Pass 2 - Naming: stogo-prod prefix").
+- **ClassificationSource**: A detailed explanation of why the AI made that specific choice (e.g., "Pass 2 - Naming: example1-prod prefix").

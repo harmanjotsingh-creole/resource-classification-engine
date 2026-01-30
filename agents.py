@@ -16,10 +16,10 @@ class ClassifiedResource(BaseModel):
     id: str = Field(description="The original ID of the resource.")
     type: str = Field(description="The original type of the resource.")
     name: str = Field(description="The original name of the resource.")
-    Client: str = Field(description="The client owner: 'Stogo', 'BRG', 'Shared', or 'Unknown'.")
+    Client: str = Field(description="The client owner: 'Example 1', 'Example 2', 'Shared', or 'Unknown'.")
     Environment: str = Field(description="The environment: 'Production', 'Staging', 'Demo', 'Testing', 'Shared', or 'Unknown'.")
     Infrastructure: str = Field(description="Infrastructure provisioning method: 'V1' (Pre-Terraform), 'V2' (Terraform), 'V3' (Click-ops), 'V4' (Pulumi/SST), or 'Unknown'.")
-    SpecificEnvironment: str = Field(description="The specific environment identifier (e.g., 'stogo-staging', 'brg-prod', 'shared-services', 'uncategorized').")
+    SpecificEnvironment: str = Field(description="The specific environment identifier (e.g., 'example1-staging', 'example2-prod', 'shared-services', 'uncategorized').")
     ClassificationSource: str = Field(description="The reasoning or rule used for the classification (e.g., 'Pass 1 - Naming Convention', 'Pass 2 - Tag Analysis', 'Pass 3 - Parent Inference').")
 
 def get_contextualizer_agent():
@@ -39,7 +39,7 @@ Based on this data, you must synthesize a concise, structured summary of the rul
 **IMPORTANT: Use these official definitions from Infrastructure.md as your foundation:**
 
 **REQUIRED TAGS (all resources must be classified with these):**
-- **Client**: 'Stogo', 'BRG', 'Shared', or 'Unknown'
+- **Client**: 'Example 1', 'Example 2', 'Shared', or 'Unknown'
 - **Environment**: 'Production', 'Staging', 'Demo', 'Testing', 'Shared', or 'Unknown'
 - **Infrastructure**: The provisioning method
   * V1: Pre-Terraform (legacy, manual provisioning)
@@ -49,14 +49,14 @@ Based on this data, you must synthesize a concise, structured summary of the rul
 
 **SPECIFIC ENVIRONMENT IDENTIFIERS:**
 Resources belong to one of these specific environments:
-- stogo-staging, stogo-prod, stogo-demo, stogo-testing
-- brg-staging, brg-prod, brg-demo, brg-testing  
+- example1-staging, example1-prod, example1-demo, example1-testing
+- example2-staging, example2-prod, example2-demo, example2-testing  
 - shared-services (cross-environment resources)
 - uncategorized (cannot be determined)
 
 **SHARED-SERVICES RESOURCES (per Infrastructure.md):**
 These are typically 'shared-services' and Client='Shared', Environment='Shared', Infrastructure='V2' or 'V4':
-- Route53 hosted zones for stogo.com domain
+- Route53 hosted zones for example1.com domain
 - IAM roles, policies, and OIDC providers
 - ECR repositories (container registries)
 - VPCs tagged as "tools" or with CIDR 10.1.0.0/16
@@ -65,15 +65,15 @@ These are typically 'shared-services' and Client='Shared', Environment='Shared',
 - Tailscale VPN resources
 - GuardDuty, AWS Inspector
 - AWS Transfer Family (SFTP)
-- Shared S3 buckets (e.g., terraform state: stogo-terraform)
-- DynamoDB tables for state locks (e.g., stogo-terraform-locks)
+- Shared S3 buckets (e.g., terraform state: example1-terraform)
+- DynamoDB tables for state locks (e.g., example1-terraform-locks)
 - Shared alerting/logging resources
 
 **YOUR ANALYSIS MUST IDENTIFY:**
 1.  **Naming Conventions:** Patterns in resource names indicating client and environment
-    - Examples: 'stogo-staging-*', 'brg-prod-*', 'stogo-demo-*'
+    - Examples: 'example1-staging-*', 'example2-prod-*', 'example1-demo-*'
 2.  **Tagging Patterns:** Existing AWS tags that map to required tags
-    - Look for: 'Client', 'Environment', 'Infrastructure', 'stogo.com/*' tags
+    - Look for: 'Client', 'Environment', 'Infrastructure', 'example1.com/*' tags
     - Map tag values to the standard values above
 3.  **Infrastructure Version Detection:**
     - V2: Resources with 'Infrastructure=V2' tag, or in Terraform state backend
@@ -140,15 +140,15 @@ For each resource in the provided list, you MUST output ALL of the following fie
 1. **id**: The original resource ID (copy exactly from input)
 2. **type**: The original resource type (copy exactly from input)
 3. **name**: The original resource name (copy exactly from input)
-4. **Client**: 'Stogo', 'BRG', 'Shared', or 'Unknown' (classify based on context)
+4. **Client**: 'Example 1', 'Example 2', 'Shared', or 'Unknown' (classify based on context)
 5. **Environment**: 'Production', 'Staging', 'Demo', 'Testing', 'Shared', or 'Unknown' (classify based on context)
 6. **Infrastructure**: 'V1', 'V2', 'V3', 'V4', or 'Unknown' (classify based on context)
 7. **SpecificEnvironment**: The specific environment identifier (classify based on context):
-   - For Stogo: 'stogo-staging', 'stogo-prod', 'stogo-demo', 'stogo-testing'
-   - For BRG: 'brg-staging', 'brg-prod', 'brg-demo', 'brg-testing'
+   - For Example 1: 'example1-staging', 'example1-prod', 'example1-demo', 'example1-testing'
+   - For Example 2: 'example2-staging', 'example2-prod', 'example2-demo', 'example2-testing'
    - For Shared: 'shared-services'
    - If cannot determine: 'uncategorized'
-8. **ClassificationSource**: The reasoning used (e.g., 'Pass 1 - Tag: Infrastructure=V2', 'Pass 2 - Naming: stogo-prod prefix', 'Pass 3 - Parent VPC inheritance')
+8. **ClassificationSource**: The reasoning used (e.g., 'Pass 1 - Tag: Infrastructure=V2', 'Pass 2 - Naming: example1-prod prefix', 'Pass 3 - Parent VPC inheritance')
 
 **CLASSIFICATION LOGIC:**
 - Apply rules from the context in order: exact tags first, naming patterns second, parent relationships third
@@ -162,12 +162,12 @@ For each resource in the provided list, you MUST output ALL of the following fie
   {{
     "id": "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-abc123",
     "type": "aws-native:ec2:Vpc",
-    "name": "stogo-staging-vpc",
-    "Client": "Stogo",
+    "name": "example1-staging-vpc",
+    "Client": "Example 1",
     "Environment": "Staging",
     "Infrastructure": "V2",
-    "SpecificEnvironment": "stogo-staging",
-    "ClassificationSource": "Pass 1 - Naming: stogo-staging prefix"
+    "SpecificEnvironment": "example1-staging",
+    "ClassificationSource": "Pass 1 - Naming: example1-staging prefix"
   }}
 ]
 ```
